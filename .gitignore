@@ -1,0 +1,8 @@
+# third-party tools, see README
+/tools/vasm/
+/tools/winuae/
+/tools/venv/
+# generated
+/build/
+__pycache__/
+/hoerprobe_*.wav
