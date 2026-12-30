@@ -5,7 +5,7 @@ CAM=[100,480,860,1240,1620,2000,2380,2720]
 S=uae.boot(45); rd=lambda n,k=2,o=0:int.from_bytes(uae.mem(S[n]+o,k),'big',signed=True)
 def poke(n,v,z='W'): return uae.ipc(f'DBG W {S[n]:x} {v:x}.{z}')
 uae.tap('KEY_F'); time.sleep(.3); poke('AutoPlay',A)
-if W: c=CAM[W]; poke('WaveP',S['Waves']+6*W,'L'); poke('CamX',c); poke('hx',c-60)
+if W: c=CAM[W]; poke('WaveP',S['Waves1']+6*W,'L'); poke('CamX',c); poke('hx',c-60)
 time.sleep(.3)
 for v in ('PerfMax','PerfDrops'): poke(v,0)
 print('Start',rd('CamX'),rd('PerfDrops')); t=time.time(); seen=set(); k=0; H={}

@@ -5,7 +5,12 @@ def start(cfg='a500.uae',*extra):
     global proc
     ini=os.path.join(R,'winuae','winuae.ini')
     if not os.path.exists(ini): open(ini,'w').write('[WinUAE]\n')
-    proc=subprocess.Popen([EXE,'-f',os.path.join(R,cfg),'-s','use_gui=no','-s','win32.start_not_captured=true',*extra],cwd=os.path.dirname(EXE)); time.sleep(3); return proc
+    import ctypes; u=ctypes.windll.user32; vor=u.GetForegroundWindow(); si=subprocess.STARTUPINFO(); si.dwFlags=1; si.wShowWindow=4      # Fenster zeigen, aber Tastatur beim Benutzer lassen
+    proc=subprocess.Popen([EXE,'-f',os.path.join(R,cfg),'-s','use_gui=no','-s','win32.start_not_captured=true',*extra],cwd=os.path.dirname(EXE),startupinfo=si)
+    for _ in range(12):
+        time.sleep(.25)
+        if vor and u.GetForegroundWindow()!=vor: u.keybd_event(0x87,0,2,0); u.SetForegroundWindow(vor)
+    print('Fokus beim Benutzer:',u.GetForegroundWindow()==vor); return proc
 def ipc(msg):
     for _ in range(40):
         try:
@@ -45,7 +50,7 @@ def boot(maxt=40):
     """startet, wartet bis das Hauptprogramm laeuft (CurCop gesetzt + VBI zaehlt)"""
     start('a500.uae','-s','floppy_speed=800','-s','floppy0='+os.path.join(R,'..','GEZEITENKLINGE.adf')); warp(True); S=syms(); t=time.time()
     while time.time()-t<maxt:
-        time.sleep(.5); m=mem(S['MusicOn'],2)
-        if m==b'\0\1': warp(False); print('gebootet nach %.1fs'%(time.time()-t)); return S
+        time.sleep(.5); m=mem(S['CommonIn'],2)+mem(S['JorIn'],4)+mem(S['MusicOn'],2)+mem(S['LoadReq'],2)
+        if m==b'\0\1'*4+b'\0\0' and mem(S['LoopVbi'],2)!=b'\0\0' and mem(S['Frame'],2)!=b'\0\0': warp(False); print('gebootet nach %.1fs'%(time.time()-t)); return S
     warp(False); print('NICHT gebootet'); print(regs()); return S
 import atexit; atexit.register(stop)     # nie eine Instanz zuruecklassen

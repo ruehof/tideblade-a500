@@ -50,19 +50,33 @@ N0={'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11}
 def nt(s): return N0[s[0]]+(1 if '#' in s else -1 if 'b' in s else 0)+12*int(s[-1])
 def period(note,inst): return int(round(PAL/(2**((note-{'bass':48,'reed':72}.get(inst,60))/12.)*BASE*(16 if inst=='reed' else 32)))) if inst!='reed' else int(round(PAL/(2**((note-72)/12.)*BASE*2*16)))
 def bar(evs): r=[None]*12; [r.__setitem__(i,v) for i,v in evs.items()]; return r
-CH={'Dm':('D2','D4 A4 F4 A4 D5 A4'),'C':('C2','C4 G4 E4 G4 C5 G4'),'Am':('A2','A4 E4 C4 E4 A4 C5'),'F':('F2','F4 C5 A4 C5 F5 C5'),'Bb':('Bb2','Bb4 F4 D4 F4 Bb4 D5'),'Gm':('G2','G4 D4 Bb4 D4 G4 Bb4'),'A':('A2','A4 E4 C#5 E4 A4 E5')}
+CH={'Dm':('D2','D4 A4 F4 A4 D5 A4'),'C':('C2','C4 G4 E4 G4 C5 G4'),'Am':('A2','A4 E4 C4 E4 A4 C5'),'F':('F2','F4 C5 A4 C5 F5 C5'),'Bb':('Bb2','Bb4 F4 D4 F4 Bb4 D5'),'Gm':('G2','G4 D4 Bb4 D4 G4 Bb4'),'A':('A2','A4 E4 C#5 E4 A4 E5'),'Eb':('Eb2','Eb4 Bb4 G4 Bb4 Eb5 Bb4'),'D':('D2','D4 A4 F#4 A4 D5 A4'),'E':('E2','E4 B4 G#4 B4 E5 B4')}
 def bas(c,big=1): n=nt(CH[c][0]); return bar({0:('bass',n,54),4:('bass',n,34),6:('bass',n+7,46),10:('bass',n+12,38)} if big else {0:('bass',n,50)})
 def arp(c,v=26): return bar({i*2:('pluck',nt(x),v+(8 if i in(0,3) else 0)) for i,x in enumerate(CH[c][1].split())})
 def mel(s,v=35): o={}; [o.__setitem__(int(p.split(':')[0]),('reed',nt(p.split(':')[1]),v) if p.split(':')[1]!='-' else ('reed',-1,0)) for p in s.split()]; return bar(o)
-DR={'-':{},'a':{0:('kick',60,58),4:('hat',60,24),6:('snare',60,38),8:('hat',60,18),10:('hat',60,28)},'b':{0:('kick',60,62),2:('hat',60,20),4:('kick',60,40),6:('snare',60,54),8:('hat',60,24),10:('kick',60,46)},'f':{0:('kick',60,62),4:('snare',60,34),6:('snare',60,44),8:('snare',60,50),10:('snare',60,58)}}
+DR={'-':{},'n':{0:('kick',60,34),6:('hat',60,20),10:('hat',60,14)},'m':{0:('kick',60,40),4:('hat',60,16),6:('snare',60,22),10:('hat',60,20)},'g':{0:('kick',60,64),3:('hat',60,22),4:('kick',60,44),6:('snare',60,56),8:('kick',60,50),9:('hat',60,24),10:('snare',60,30)},'a':{0:('kick',60,58),4:('hat',60,24),6:('snare',60,38),8:('hat',60,18),10:('hat',60,28)},'b':{0:('kick',60,62),2:('hat',60,20),4:('kick',60,40),6:('snare',60,54),8:('hat',60,24),10:('kick',60,46)},'f':{0:('kick',60,62),4:('snare',60,34),6:('snare',60,44),8:('snare',60,50),10:('snare',60,58)}}
 MA=['0:D5 4:E5 6:F5 10:A5','0:G5 4:F5 6:E5 10:-','0:C5 4:E5 6:G5 10:F5','0:E5 4:D5 6:A4','0:D5 4:E5 6:F5 10:C6','0:A5 4:G5 6:F5 10:D5','0:Bb4 4:D5 6:C5 10:E5','0:D5 8:-']; CA='Dm C C Am Dm F Bb Dm'.split()
 MB=['0:F5 4:F5 6:G5 10:A5','0:Bb5 4:A5 6:G5 10:-','0:E5 4:G5 6:C6 10:Bb5','0:A5 6:F5 10:-','0:D6 4:C6 6:A5 10:F5','0:G5 4:A5 6:Bb5 10:G5','0:A5 4:E5 6:C#5 10:E5','0:D5 8:-']; CB='Dm Gm C F Bb Gm A Dm'.split()
-def song():
+# Level 2 'Laternen ueber Salzhafen': ruhiger Nachtgang in g-Moll
+NA=['0:D5 6:G5','0:Bb5 4:A5 6:G5','0:G5 6:Eb5 10:F5','0:D5 8:-','0:D5 6:F5 10:G5','0:A5 4:Bb5 6:C6 10:A5','0:Bb5 6:A5 10:F#5','0:G5 8:-']; CNA='Gm Gm Eb Bb Bb F D Gm'.split()
+NB=['0:G5 4:Bb5 6:D6','0:C6 4:Bb5 6:A5 10:F5','0:G5 4:F5 6:Eb5 10:G5','0:A5 6:F#5 10:-','0:G5 4:A5 6:Bb5 10:D6','0:C6 6:G5 10:A5','0:Bb5 4:A5 6:F#5 10:A5','0:G5 8:-']; CNB='Gm F Eb D Gm C D Gm'.split()
+# Level 3 'Glut': treibend in a-Moll
+GA=['0:A5 2:A5 6:C6 10:B5','0:A5 4:E5 6:A5 10:-','0:F5 2:F5 6:A5 10:G5','0:E5 4:G#5 6:B5 10:-','0:A5 2:B5 6:C6 10:D6','0:C6 4:A5 6:F5 10:A5','0:B5 4:G#5 6:E5 10:G#5','0:A5 8:-']; CGA='Am Am F E Am F E Am'.split()
+GB=['0:D6 4:C6 6:A5 10:F5','0:A5 4:F5 6:D5 10:-','0:C6 4:B5 6:A5 10:E5','0:A5 6:E5 10:-','0:F5 4:A5 6:C6 10:A5','0:G5 4:C6 6:E5 10:G5','0:G#5 4:B5 6:D6 10:B5','0:E5 6:G#5 10:B5']; CGB='Dm Dm Am Am F C E E'.split()
+SPEED=(5,6,4)
+def song(no=0):
     rows=[]
     def add(ch,ml,dr,big=1,v=35):
         for i,c in enumerate(ch):
             d=bar(DR[dr[i%len(dr)]]); b=bas(c,big); m=mel(ml[i],v) if ml else bar({}); a=arp(c)
             rows.extend([d[k],b[k],m[k],a[k]] for k in range(12))
-    add(CA[:4],None,'-',0); lp_=len(rows)
-    add(CA,MA,'aaab'); add(CA,MA,'abaf'); add(CB,MB,'bbab',v=39); add(CB,MB,'bbbf',v=39); add('Dm Dm C C Bb Bb A A'.split(),None,'babf')
+    if no==0:
+        add(CA[:4],None,'-',0); lp_=len(rows)
+        add(CA,MA,'aaab'); add(CA,MA,'abaf'); add(CB,MB,'bbab',v=39); add(CB,MB,'bbbf',v=39); add('Dm Dm C C Bb Bb A A'.split(),None,'babf')
+    elif no==1:
+        add(CNA[:4],None,'-',0); lp_=len(rows)
+        add(CNA,NA,'n',0); add(CNA,NA,'nnnm'); add(CNB,NB,'nmnm'); add(CNA,NA,'nmnm'); add('Gm Eb F D'.split(),None,'n',0)
+    else:
+        add('Am Am E E'.split(),None,'babf'); lp_=len(rows)
+        add(CGA,GA,'gbgb',v=38); add(CGA,GA,'gbgf',v=38); add(CGB,GB,'gggf',v=40); add(CGA,GA,'gbgb',v=38); add('Am F Am E'.split(),None,'gggf')
     return rows,lp_

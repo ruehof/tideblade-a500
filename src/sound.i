@@ -2,7 +2,6 @@
 ;  Musik + Effekte.  Kanal 0 Schlagzeug, 1 Bass, 2 Glocken, 3 Streicher/Effekt
 ;  Ablauf ohne Warteschleifen: Tick n-1 DMA aus, Tick 0 neue Werte, Tick 1 Loop
 ; ---------------------------------------------------------------------------
-MUSSPEED	equ	5
 Music:		move.w	RelVol,d0		; Melodie klingt nach dem Notenende aus (Hallfahne)
 		beq.s	.nr
 		move.w	d0,d1
@@ -14,11 +13,13 @@ Music:		move.w	RelVol,d0		; Melodie klingt nach dem Notenende aus (Hallfahne)
 .nr		lea	Chans,a4
 		move.w	MusTick,d0
 		addq.w	#1,d0
-		cmp.w	#MUSSPEED,d0
+		cmp.w	MusSpeed,d0
 		blt.s	.t
 		moveq	#0,d0
 .t		move.w	d0,MusTick
-		cmp.w	#MUSSPEED-1,d0
+		move.w	MusSpeed,d1
+		subq.w	#1,d1
+		cmp.w	d1,d0
 		beq	.pre
 		tst.w	d0
 		beq.s	.row
@@ -79,9 +80,9 @@ Music:		move.w	RelVol,d0		; Melodie klingt nach dem Notenende aus (Hallfahne)
 		lea	16(a1),a1
 		addq.l	#6,a4
 		dbf	d7,.ch
-		cmp.l	#Song+SONGLEN,a0
+		cmp.l	LSongE,a0
 		blt.s	.pos
-		lea	Song+SONGLOOP,a0
+		move.l	LSongL,a0
 .pos		move.l	a0,MusPos
 		move.w	d5,MusTrig
 		or.w	#$8000,d5

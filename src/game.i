@@ -2,7 +2,7 @@
 ;  Spielregeln
 ; ===========================================================================
 		rsreset
-e_type		rs.w	1			; 0 leer, 1 Strandraeuber, 2 Scherenwacht, 3 Ankermann
+e_type		rs.w	1			; 0 leer, 1 Strandraeuber, 2 Scherenmann, 3 Ankermann, 4 Nachtwache, 5 Harpunier, 6 Burgwache, 7 Glutfuerst
 e_x		rs.l	1			; 16.16 Welt
 e_st		rs.w	1
 e_t		rs.w	1
@@ -61,6 +61,20 @@ EA_SLAM:	dc.w	AF_SLAM,AN_SLAM,5,6,0,104,0,55,22,1
 		dc.b	6,8,16,7,3,4,18,9
 EA_SWING:	dc.w	AF_SWING,AN_SWING,4,5,0,112,79,100,16,0
 		dc.b	6,10,12,4,3,12,8,0
+EA_CLUB:	dc.w	WF_CLUB,WN_CLUB,4,5,0,84,0,72,13,0
+		dc.b	5,9,11,4,4,11,8,0
+EA_LAMP:	dc.w	WF_LAMP,WN_LAMP,3,4,0,86,79,95,10,0
+		dc.b	5,12,6,4,9,7
+EA_STAB:	dc.w	PF_THRUST,PN_THRUST,3,4,0,112,79,95,18,0
+		dc.b	5,11,10,4,8,10,8,0
+EA_LOW:		dc.w	PF_LOW,PN_LOW,3,4,0,108,0,24,18,0
+		dc.b	5,11,10,4,8,10,8,0
+EA_MACE:	dc.w	GF_MACE,GN_MACE,3,4,0,82,0,72,17,0
+		dc.b	5,8,12,4,5,11,8,0
+EA_FIRE:	dc.w	LF_SLAM,LN_SLAM,4,6,0,110,0,60,26,1
+		dc.b	6,8,15,7,3,4,15,9
+EA_FLAME:	dc.w	LF_SWING,LN_SWING,4,5,0,114,79,100,20,0
+		dc.b	6,9,11,4,3,11,8,0
 ; --- Gegnerarten: Bilder, Leben, Tempo 8.8, Abstand, Phase, Laufbilder, Treffer, Fall, Fallbilder, Pause, Punkte, Angriff 1, Angriff 2
 EDefs:		dc.l	F_raider
 		dc.w	30,300,92,42,RN_WALK,RF_HIT,RF_FALL,RN_FALL,34,150
@@ -71,12 +85,30 @@ EDefs:		dc.l	F_raider
 		dc.l	F_anchor
 		dc.w	150,210,96,34,AN_WALK,AF_HIT,AF_FALL,AN_FALL,46,2000
 		dc.l	EA_SLAM,EA_SWING
+		dc.l	F_watch
+		dc.w	42,300,74,42,WN_WALK,WF_HIT,WF_FALL,WN_FALL,32,200
+		dc.l	EA_CLUB,EA_LAMP
+		dc.l	F_harp
+		dc.w	170,240,88,36,PN_WALK,PF_HIT,PF_FALL,PN_FALL,38,3000
+		dc.l	EA_STAB,EA_LOW
+		dc.l	F_guard
+		dc.w	62,260,72,38,GN_WALK,GF_HIT,GF_FALL,GN_FALL,34,300
+		dc.l	EA_MACE,EA_MACE
+		dc.l	F_lord
+		dc.w	200,220,90,34,LN_WALK,LF_HIT,LF_FALL,LN_FALL,40,5000
+		dc.l	EA_FIRE,EA_FLAME
 ED_SIZE		equ	32
 ; --- Wellen: Kamera, Gegnerart, Anzahl
-Waves:		dc.w	100,1,1, 480,1,2, 860,2,1, 1240,1,3, 1620,2,2, 2000,1,4, 2380,2,2, CAMMAX,3,1, -1
+Waves1:		dc.w	100,1,1, 480,1,2, 860,2,1, 1240,1,3, 1620,2,2, 2000,1,4, 2380,2,2, CAMMAX,3,1, -1
 ; Pfosten stehen so, dass in keiner Kampfzone einer hinter den Gegnern steht: dann genuegt fuer den ersten Gegner eine Kopie ohne Maske
-Posts:		dc.w	-60,0,330,1,710,0,1090,0,1470,1,1850,0,2230,1,2600,0,3000,1,$8000
-Lamps:		dc.w	1070,1830,2590,-1
+Posts1:		dc.w	-60,B_POST0,330,B_POST1,710,B_POST0,1090,B_POST0,1470,B_POST1,1850,B_POST0,2230,B_POST1,2608,B_POST0,3000,B_POST1,$8000
+Posts2:		dc.w	-60,B_POST0,330,B_POST0,710,B_POST0,1090,B_POST0,1470,B_POST0,1850,B_POST0,2230,B_POST0,2608,B_POST0,3000,B_POST0,$8000
+Posts3:		dc.w	-60,B_BRAZ0,330,B_BRAZ0,710,B_BRAZ0,1090,B_BRAZ0,1470,B_BRAZ0,1850,B_BRAZ0,2230,B_BRAZ0,2608,B_BRAZ0,3000,B_BRAZ0,$8000
+Lamps1:		dc.w	1070,1830,2590,-1
+Lamps2:		dc.w	1070,1830,2590,-1
+Lamps3:		dc.w	690,1450,2210,2590,-1
+Waves2:		dc.w	100,4,1, 480,1,2, 860,4,2, 1240,4,3, 1620,1,3, 2000,4,3, 2380,4,3, CAMMAX,5,1, -1
+Waves3:		dc.w	100,6,1, 480,1,3, 860,6,2, 1240,6,3, 1620,1,4, 2000,6,3, 2380,6,4, CAMMAX,7,1, -1
 
 ; ---------------------------------------------------------------------------
 InitTitle:	lea	GameVars,a0
@@ -84,20 +116,30 @@ InitTitle:	lea	GameVars,a0
 .c		clr.w	(a0)+
 		dbf	d0,.c
 		bsr	ClearHud
-		moveq	#3,d0
+		moveq	#7,d0
 		bsr	SetPfPal
 		move.w	#100<<0,hx
 		move.w	#HF_IDLE,hfr
+TitleText:	move.w	SelLevel,d0
+		mulu	#37,d0
 		lea	TxtTitle,a0
-		moveq	#6,d0
+		add.w	d0,a0
+		moveq	#2,d0
 		moveq	#4,d1
 		bra	HudText
-TxtTitle:	dc.b	'FEUER STARTET   DER DAMM WARTET',0
+TxtTitle:	dc.b	' FEUER STARTET  < LEVEL 1 DER DAMM >',0,' FEUER STARTET < LEVEL 2 SALZHAFEN >',0,' FEUER STARTET  < LEVEL 3 GLUTBURG >',0
 		even
+StartLevel:	bsr.s	StartGame		; nach dem Laden: Punkte und Leben mitnehmen
+		tst.w	Carry
+		beq.s	.x
+		clr.w	Carry
+		move.w	NextScore,Score
+		move.w	NextLives,Lives
+.x		rts
 StartGame:	bsr	InitTitle
 		bsr	ClearHud
 		move.w	#1,Mode
-		move.l	#Waves,WaveP
+		move.l	LWaves,WaveP
 		move.w	#3,Lives
 		move.w	#HPMAX,hhp
 		move.w	#-60,hx
@@ -107,7 +149,7 @@ StartGame:	bsr	InitTitle
 		bra	SetPfPal
 
 Logic:		tst.w	Mode
-		bne.s	Game
+		bne	Game
 		addq.w	#1,ModeT		; --- Titel: Kamerafahrt ueber den ganzen Damm
 		move.w	ModeT,d0
 		lsr.w	#1,d0
@@ -125,11 +167,33 @@ Logic:		tst.w	Mode
 		bsr	StartGame
 		move.w	#1,AutoPlay
 		rts
-.nd		btst	#B_A,Joy+1
+.nd		move.w	Joy,d0			; frisch gedrueckt?
+		move.w	JoyOld,d1
+		not.w	d1
+		and.w	d1,d0
+		move.w	SelLevel,d1
+		btst	#B_RIGHT,d0
+		beq.s	.nr
+		addq.w	#1,d1
+		cmp.w	#3,d1
+		blt.s	.sel
+		moveq	#0,d1
+		bra.s	.sel
+.nr		btst	#B_LEFT,d0
+		beq.s	.nl
+		subq.w	#1,d1
+		bpl.s	.sel
+		moveq	#2,d1
+.sel		move.w	d1,SelLevel
+		bra	TitleText
+.nl		btst	#B_A,d0
 		beq.s	.x
-		btst	#B_A,JoyOld+1
-		bne.s	.x
-		bsr	StartGame
+		clr.w	Carry
+		cmp.w	CurLevel,d1
+		bne.s	.ld
+		bra	StartGame
+.ld		addq.w	#1,d1
+		move.w	d1,LoadReq
 .x		rts
 
 Game:		tst.w	AutoPlay
@@ -188,7 +252,19 @@ Game:		tst.w	AutoPlay
 .cd		tst.w	ModeT			; Ende-Zaehler
 		beq.s	.x
 		subq.w	#1,ModeT
-		beq	InitTitle
+		bne.s	.x
+		cmp.w	#HS_WIN,hst		; gewonnen: weiter ins naechste Level
+		bne	InitTitle
+		tst.w	AutoPlay
+		bne	InitTitle
+		cmp.w	#2,CurLevel
+		bge	InitTitle
+		move.w	#1,Carry
+		move.w	Score,NextScore
+		move.w	Lives,NextLives
+		move.w	CurLevel,d0
+		addq.w	#2,d0
+		move.w	d0,LoadReq
 .x		rts
 
 ; ---------------------------------------------------------------------------
@@ -271,7 +347,7 @@ Spawn:		move.l	a4,a1			; a4 = Platz, d0 = Art
 		move.w	#-1,HudEhp
 		rts
 
-Pickup:		lea	Lamps,a0
+Pickup:		move.l	LLamps,a0
 		moveq	#0,d1
 .l		move.w	(a0)+,d0
 		bmi.s	.x
@@ -609,7 +685,12 @@ HeroHits:	lea	Enemy1,a4
 		add.w	d0,Score
 		moveq	#SX_GRUNT,d0
 		bra	Sfx
-.alive		cmp.w	#3,e_type(a4)		; der Ankermann laesst sich nicht unterbrechen
+.alive		move.w	e_type(a4),d0		; Endgegner lassen sich nicht unterbrechen
+		cmp.w	#3,d0
+		beq.s	.arm
+		cmp.w	#5,d0
+		beq.s	.arm
+		cmp.w	#7,d0
 		beq.s	.arm
 		move.w	#ES_HIT,e_st(a4)
 		move.w	#16,e_t(a4)
@@ -706,16 +787,14 @@ EWalk:		move.w	e_x(a4),d3
 		sub.w	hx,d3			; Abstand zur Heldin
 		move.w	8(a3),d4		; Wunschabstand
 		tst.w	e_type(a5)		; steht der andere davor, dahinter anstellen
-		beq.s	.al
-		cmp.w	#ES_FALL,e_st(a5)
-		beq.s	.al
+		beq.s	.al			; (auch hinter einem Gefallenen, bis er verschwunden ist: zwei Masken-Blits waeren zu teuer)
 		move.w	e_x(a5),d0
 		cmp.w	e_x(a4),d0
 		bgt.s	.al
 		bne.s	.q
 		cmp.l	a4,a5			; gleichauf: Platz 1 geht vor
 		bhi.s	.al
-.q		add.w	#74,d4
+.q		move.w	#166,d4
 .al		subq.w	#1,e_cool(a4)
 		move.w	d3,d0
 		sub.w	d4,d0
@@ -750,8 +829,13 @@ EWalk:		move.w	e_x(a4),d3
 		move.b	20(a0),d0
 		move.w	d0,e_t(a4)
 		bra	EAtkFrame
-.stand		cmp.w	#2,e_type(a4)		; Scherenwacht hebt die Schere gegen Hiebe
+.stand		move.w	#CF_GUARD,d2		; Scherenmann und Burgwache decken sich gegen Hiebe
+		cmp.w	#2,e_type(a4)
+		beq.s	.gd
+		move.w	#GF_GUARD,d2
+		cmp.w	#6,e_type(a4)
 		bne.s	.st
+.gd
 		cmp.w	#HS_ATK,hst
 		bne.s	.st
 		cmp.w	#1,hidx
@@ -761,8 +845,8 @@ EWalk:		move.w	e_x(a4),d3
 		beq.s	.st
 		move.w	#ES_GUARD,e_st(a4)
 		move.w	#26,e_t(a4)
-		move.w	#CF_GUARD,e_want(a4)
-		move.w	#CF_GUARD,e_next(a4)
+		move.w	d2,e_want(a4)
+		move.w	d2,e_next(a4)
 .st		rts
 .fwd		sub.l	d1,e_x(a4)
 		move.w	e_phase(a4),d0
@@ -827,7 +911,10 @@ EAtk:		move.l	e_atk(a4),a0
 		bne.s	.ns
 		moveq	#SX_SWISH,d0
 		cmp.l	#EA_SLAM,a0
+		beq.s	.sl
+		cmp.l	#EA_FIRE,a0
 		bne.s	.sx
+.sl
 		moveq	#SX_SLAM,d0
 .sx		move.l	a0,-(sp)
 		bsr	Sfx

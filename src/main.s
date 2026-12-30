@@ -1,5 +1,5 @@
 ; ===========================================================================
-;  G E Z E I T E N K L I N G E  -  Level 1: Der Damm
+;  G E Z E I T E N K L I N G E  -  Der Damm, Salzhafen, Glutburg
 ;  Amiga 500 (OCS, 68000, 512 KB Chip + 512 KB Slow/Fast), PAL, 50 Bilder/s
 ;  a6 zeigt ueberall auf $dff000.
 ; ===========================================================================
@@ -56,41 +56,20 @@ Entry:		lea	Start(pc),a0		; selbst relozieren
 		dbf	d0,.v
 		move.l	#Lev3,$6c.w
 		move.w	#$2000,sr
-		move.l	#CODETRACKS+1,d2
-		lea	CHIPIMG,a0
-		move.l	#CHIPLEN,d3
-		bsr	LoadTracks
-		move.l	#CODETRACKS+1+CHIPTRACKS,d2
-		move.l	FastData,a0
-		move.l	#FASTFILE,d3
-		bsr	LoadTracks
-		move.w	#$7fff,$96(a6)
-		lea	PFA,a0			; Bildpuffer + HUD loeschen
-		move.w	#(PFB+FIGH*ROW3-PFA)/4-1,d0
-.clr		clr.l	(a0)+
-		dbf	d0,.clr
-		lea	F_raider,a0		; Bildadressen auf Fast-RAM umrechnen
-		move.w	#RF_FALL+RN_FALL+CF_FALL+CN_FALL+AF_FALL+AN_FALL-1,d0
+		lea	F_raider,a0		; Bildadressen aller Gegner auf den Zusatzspeicher umrechnen
+		move.w	#NEFRAMES-1,d0
 		move.l	FastData,d1
 .fx		add.l	d1,(a0)
 		lea	EFSIZE(a0),a0
 		dbf	d0,.fx
-		lea	COP1,a0
-		move.l	#PFA,d0
-		bsr	BuildCop
-		lea	COP2,a0
-		move.l	#PFB,d0
-		bsr	BuildCop
-		bsr	InitTitle
-		move.l	#COP1,$80(a6)
-		move.w	d0,$88(a6)
+		move.w	#$7fff,$96(a6)
 		move.w	#$7fff,$9c(a6)
 		move.w	#$c060,$9a(a6)		; VBI + Blitter-Interrupt
-.vb		tst.w	VbiCnt
-		beq.s	.vb
-		move.w	#$83e0,$96(a6)		; BPL, COP, BLT, SPR
+		move.w	#$8240,$96(a6)
 		move.w	#$ff00,$34(a6)
-		move.w	#1,MusicOn
+		moveq	#0,d0
+		bsr	LoadLevel
+		bsr	InitTitle
 ; ===========================================================================
 ;  Hauptschleife: ein Durchlauf je Bild.
 ;  Der Blitter arbeitet seine Warteschlange per Interrupt ab, die CPU rechnet weiter.
@@ -98,7 +77,14 @@ Entry:		lea	Start(pc),a0		; selbst relozieren
 MainLoop:	move.w	VbiCnt,d0
 .w		cmp.w	VbiCnt,d0
 		beq.s	.w
-Main2:		move.w	VbiCnt,d0
+Main2:		move.w	LoadReq,d0		; Levelwechsel bestellt?
+		beq.s	.nl
+		clr.w	LoadReq
+		subq.w	#1,d0
+		bsr	LoadLevel
+		bsr	StartLevel
+		bra.s	MainLoop
+.nl		move.w	VbiCnt,d0
 		move.w	d0,d1
 		sub.w	LoopVbi,d1
 		subq.w	#1,d1
@@ -144,6 +130,27 @@ Main2:		move.w	VbiCnt,d0
 		cmp.w	PerfMax,d0
 		ble.s	.nm
 		move.w	d0,PerfMax
+		ifd	PROF			; zu teures Bild festhalten
+		cmp.w	#312,d0
+		blt.s	.nosnap
+		movem.l	d0/a0-a1,-(sp)
+		lea	Snap,a1
+		lea	Enemy1,a0
+		moveq	#e_SIZE-1,d0		; beide Gegner
+.sn1		move.w	(a0)+,(a1)+
+		dbf	d0,.sn1
+		move.w	CamX,(a1)+
+		move.w	hx,(a1)+
+		move.w	hst,(a1)+
+		move.w	hfr,(a1)+
+		move.w	Loaded,(a1)+
+		lea	Rects,a0
+		moveq	#64,d0
+.sn2		move.w	(a0)+,(a1)+
+		dbf	d0,.sn2
+		movem.l	(sp)+,d0/a0-a1
+.nosnap
+		endc
 .nm		ext.l	d0
 		add.l	d0,PerfSum
 		addq.l	#1,PerfCnt
@@ -218,20 +225,21 @@ Vbi:		movem.l	d0-d7/a0-a6,-(sp)
 		include	"src/input.i"
 		include	"src/draw.i"
 		include	"src/game.i"
+		include	"src/level.i"
 PROGRESS	macro
-		move.w	d2,d0			; Ladeanzeige: Rahmenfarbe laeuft von Nacht nach Meer
-		lsr.w	#4,d0
-		move.w	d0,$180(a6)
+		bsr	LoadTick
 		endm
 		include	"src/loader.i"
 ; ===========================================================================
 		include	"build/tables.i"
 		even
 Song:		incbin	"build/song.bin"
-Pals:		incbin	"build/pals.bin"
+Titles:		incbin	"build/titles.bin"
 Font8:		incbin	"build/font8.bin"
 		even
 FastData:	dc.l	0
+PackBuf:	dc.l	0
+TxtBase:	dc.l	HUD
 Seed:		dc.l	$12345679
 CurCop:		dc.l	COP1
 CurPF:		dc.l	PFA
@@ -247,7 +255,10 @@ PerfMode:	dc.w	0
 		cnop	0,4
 Bss:
 ProfTab:	ds.l	16
-Queue:		ds.b	34*64
+		ifd	PROF
+Snap:		ds.w	256
+		endc
+Queue:		ds.b	34*84
 QBusy:		ds.w	1
 VbiCnt:		ds.w	1
 LoopVbi:	ds.w	1
@@ -271,10 +282,46 @@ JoyOld:		ds.w	1
 Keys:		ds.b	128
 KeyAck:		ds.b	1
 LastKey:	ds.b	1
+LevVars:					; Kopie des Eintrags aus LevTab
+LWaves:		ds.l	1
+LPosts:		ds.l	1
+LLamps:		ds.l	1
+LHFrames:	ds.l	1
+LRowBase:	ds.l	1
+LRowKind:	ds.l	1
+LSegs:		ds.l	1
+LStripPal:	ds.l	1
+LPals:		ds.l	1
+LBgPlane:	ds.l	1
+LSong:		ds.l	1
+LSongE:		ds.l	1
+LSongL:		ds.l	1
+LStory:		ds.l	1
+MusSpeed:	ds.w	1
+LFlick:		ds.w	1
+LJor:		ds.w	1
+LSegChip:	ds.w	1
+LSegFast:	ds.w	1
+		ds.w	1
+CurLevel:	ds.w	1
+SelLevel:	ds.w	1
+LoadReq:	ds.w	1
+Carry:		ds.w	1			; Punkte und Leben ins naechste Level mitnehmen
+NextScore:	ds.w	1
+NextLives:	ds.w	1
+CommonIn:	ds.w	1
+JorIn:		ds.w	1
+LevIn:		ds.w	1
+LoadPos:	ds.w	1
+LoadTot:	ds.w	1
+SegList:	ds.w	8
 RowOfs:		ds.w	LINES			; Lage des BPLCON1-Befehls jeder Zeile
 OfsPfPal:	ds.w	1
 OfsStrip:	ds.w	1
 CamLast:	ds.w	2
+StripFine:	ds.w	1
+ModScr:		ds.w	2
+LevClr:
 Dirty:		ds.b	2*(2+16*8)		; je Puffer: Anzahl, dann Adresse.l, BLTSIZE.w, Modulo.w
 Rects:		ds.w	1+16*4			; in diesem Bild belegte Rechtecke
 DefTab:		ds.w	16			; je Puffer: zuletzt kopierte Baender des vorderen Gegners
@@ -285,6 +332,9 @@ Loaded:		ds.w	1
 PalPos:		ds.w	1
 PalSet:		ds.w	1
 SprHide:	ds.w	1
+FlickSet:	ds.w	1
+FlickRow:	ds.w	1
+LevClrE:
 GameVars:
 Mode:		ds.w	1
 ModeT:		ds.w	1

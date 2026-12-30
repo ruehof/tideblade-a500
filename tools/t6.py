@@ -2,7 +2,7 @@
 import sys,time,functools; print=functools.partial(print,flush=True); sys.path.insert(0,'tools'); import uae
 S=uae.boot(45); rd=lambda n,k=2,o=0:int.from_bytes(uae.mem(S[n]+o,k),'big',signed=True)
 poke=lambda n,v,o=0,z='W':uae.ipc(f'DBG W {S[n]+o:x} {v:x}.{z}')
-uae.tap('KEY_F'); time.sleep(.3); poke('WaveP',S['Waves']+42,0,'L'); poke('CamX',2720); poke('hx',2660); time.sleep(.3); poke('PerfDrops',0); poke('PerfMax',0)
+uae.tap('KEY_F'); time.sleep(.3); poke('WaveP',S['Waves1']+42,0,'L'); poke('CamX',2720); poke('hx',2660); time.sleep(.3); poke('PerfDrops',0); poke('PerfMax',0)
 def grab(name,frames,t=6):
     e=time.time()+t
     while time.time()<e:

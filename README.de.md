@@ -1,4 +1,4 @@
-# GEZEITENKLINGE – Level 1: Der Damm
+# GEZEITENKLINGE
 
 [English version](README.md)
 
@@ -8,6 +8,14 @@ Entstanden mit Claude (Anthropic) als Programmierer und Grafiker, nach Ideen und
 
 ![Titelbild](bilder/titel.png)
 ![Ankermann](bilder/ankermann.png)
+![Salzhafen](bilder/harpunier.png)
+![Glutburg](bilder/glutfuerst.png)
+
+| Level | Ort | Endgegner |
+|---|---|---|
+| 1 Der Damm | Küste, vom Abend zur Nacht | Ankermann |
+| 2 Salzhafen | Hafenstadt mit Fachwerk, von der Nacht zum Morgengrauen | Harpunier |
+| 3 Glutburg | Burghalle mit Fackeln und flackerndem Feuerschein; Jorun legt den Mantel ab und kämpft im Harnisch | Glutfürst |
 
 **Starten:** [WinUAE](https://www.winuae.net) installieren und `start.bat` doppelklicken, oder `GEZEITENKLINGE.adf` in einen anderen Emulator legen.
 
@@ -25,6 +33,8 @@ Joystick in Port 2, oder **WASD** + **F**, oder Cursortasten + Leertaste. Jorun 
 | links + Feuer halten | parieren |
 | Feuer im Sprung | Sprunghieb |
 
+Im Titel wählt **links / rechts** das Level. Nach einem Sieg geht es mit Punkten und Leben ins nächste.
+
 **ESC** = Titel. **R** = Rasterzeit-Anzeige (Rahmen rot, sobald das Bild fertig ist). Nach 30 s im Titel startet eine Vorführung.
 
 ## Gegner
@@ -33,7 +43,11 @@ Joystick in Port 2, oder **WASD** + **F**, oder Cursortasten + Leertaste. Jorun 
 |---|---|---|
 | Stranddieb | hoher Stoß / tiefer Haken | ducken / springen, oder parieren |
 | Scherenmann | Schnapper; deckt den mittleren Hieb | parieren, Überkopfhieb, tiefer Streich |
-| Ankermann (Endgegner) | Ankerschlag, **nicht parierbar** / Schwinger | ausweichen / ducken, parieren |
+| Ankermann (Endgegner 1) | Ankerschlag, **nicht parierbar** / Schwinger | ausweichen / ducken, parieren |
+| Nachtwache | Keule / hoher Laternenschwung | parieren / ducken |
+| Harpunier (Endgegner 2) | hoher Stich / tiefer Stich | ducken / springen, oder parieren |
+| Burgwache | Streitkolben; deckt den mittleren Hieb | parieren, Überkopfhieb, tiefer Streich |
+| Glutfürst (Endgegner 3) | Feuerschlag, **nicht parierbar** / hoher Flammenschwung | ausweichen / ducken, parieren |
 
 Laternen am Boden heilen.
 
@@ -42,25 +56,28 @@ Laternen am Boden heilen.
 | Baustein | Einsatz |
 |---|---|
 | Playfields | Dual Playfield 3+3 Bitplanes, 304 × 208 sichtbar |
-| Zeilen-Parallax | 130 Bodenzeilen mit je eigenem Tempo (echte Perspektive), darüber 4 Bänder. Je Zeile ein `BPLCON1` (fein) und ein `BPL2MOD` (Wortsprung) |
+| Zeilen-Parallax | Bodenzeilen mit je eigenem Tempo (echte Perspektive), darüber Bänder; in der Burg auch die Decke perspektivisch. Je Zeile ein `BPLCON1` (fein) und ein `BPL2MOD` (Wortsprung) |
 | Vordergrund | Felsen und Tang mit Tempo 1,5 im vorderen Playfield, ohne Blitter |
-| Farben | 7 Hintergrundfarben je Rasterzeile neu; auf dem Weg wandert das Licht in 8 Stufen vom Abend zur Nacht |
+| Farben | 7 Hintergrundfarben je Rasterzeile neu; auf dem Weg wandert das Licht in 8 Stufen. In der Burg flackert die Helligkeit zufällig, die Fackeln brennen allein durch Farbwechsel |
 | Sprites | Jorun besteht aus 4 gekoppelten Spritepaaren: 64 Pixel breit, 15 eigene Farben, keine Blitterzeit für den Körper |
 | Blitter | Gegner, Pfosten, Klinge und Schriftzüge; Warteschlange per Interrupt, die CPU rechnet währenddessen weiter |
-| Paula | 4 Kanäle, eigenes Lied; Effekte teilen sich Kanal 4. Tiefpass und Hall der Melodie sind ins Sample gerechnet, Töne vor Pausen klingen aus |
+| Paula | 4 Kanäle, je Level ein eigenes Lied, das beim Laden weiterspielt; Effekte teilen sich Kanal 4. Tiefpass und Hall der Melodie sind ins Sample gerechnet, Töne vor Pausen klingen aus |
 
 ### Entscheidungen, die man kennen sollte
 
 - **Jorun dreht sich nicht um.** Spiegelbilder hätten den Speicher für ihre 56 Bilder verdoppelt.
 - **Höchstens zwei Gegner gleichzeitig**, mehr gibt der Bus nicht her: In sichtbaren Zeilen bleiben nur rund 60 von 227 Takten frei.
 - **Pfosten stehen nie in einer Kampfzone.** Sonst bräuchten beide Gegner Masken-Blits und das Spiel fiele unter 50 Bilder/s.
-  Wer `Waves`, `Posts` oder `Lamps` in `src/game.i` ändert, muss danach neu messen.
+  Wer `Waves1`–`3`, `Posts1`–`3` oder `Lamps1`–`3` in `src/game.i` ändert, muss danach neu messen.
+- **Der zweite Gegner wartet mit Abstand**, bis der erste verschwunden ist. Auch das hält die 50 Bilder/s.
+- **Schriftzeilen liegen vor den Sprites** (`BPLCON2` per Copper), damit das Schwert keinen Text verdeckt.
 - 20 statt 21 Worte je Zeile (304 statt 310 Pixel) sparen über 1200 Bustakte je Bild.
 
 ## Speicher
 
-- **Chip-RAM:** zwei Figurenpuffer, zwei Copperlisten, Hintergrund (jede Zeile eigene Breite), alle Bilder von Jorun, Klang; rund 9 KB frei
-- **Erweiterung:** Programm und Gegnerbilder; je Gegner werden zwei Bilder ins Chip-RAM vorausgeladen
+- **Chip-RAM:** zwei Figurenpuffer, zwei Copperlisten, Hintergrund (jede Zeile eigene Breite), alle Bilder von Jorun, Klang; rund 7 KB frei
+- **Erweiterung:** Programm, Gegnerbilder des Levels und Ladepuffer; je Gegner werden zwei Bilder ins Chip-RAM vorausgeladen
+- **Diskette:** 698 KB belegt. Jedes Level wird gepackt nachgeladen (eigener LZ-Packer), rund 10 s bei Originaltempo
 
 ## Selbst bauen
 
@@ -72,16 +89,17 @@ pip install -r requirements.txt
 python build.py
 ```
 
-- `src/`: `main.s` Hauptschleife und Interrupts, `draw.i` Copper, Scrolling, Blitter, Sprites, `game.i` Spielregeln und Level, `sound.i`, `input.i`, `loader.i`, `boot.s`
-- `gfx/`: `sdf.py` 3D-Renderer und `figures.py` Figurenmodelle, `stage.py` Bühne, `sound.py` Klang und Lied, `assets.py` Umwandlung ins Amiga-Format
+- `src/`: `main.s` Hauptschleife und Interrupts, `draw.i` Copper, Scrolling, Blitter, Sprites, `game.i` Spielregeln, `level.i` Level laden und entpacken, `sound.i`, `input.i`, `loader.i`, `boot.s`
+- `gfx/`: `sdf.py` 3D-Renderer und `figures.py`, `figures2.py` Figurenmodelle, `stage.py`, `stage2.py` Bühnen, `sound.py` Klang und Lieder, `pack.py` Packer, `assets.py` Umwandlung ins Amiga-Format
 - `build.py prof`: baut Messpunkte ein; danach immer ohne `prof` neu bauen
-- `tools/hoerprobe.py`: rechnet das Lied als WAV; `tools/t7.py` prüft Melodiekanal und Rasterzeit
+- `tools/hoerprobe.py`: rechnet das Lied von Level 1 als WAV; `tools/t7.py` prüft Melodiekanal und Rasterzeit
 - `tools/t2.py`, `t3.py`, `t4.py`: Kampfabschnitt messen, Blitter-Aufträge auslesen, ganzes Level durchspielen
+- `tools/t8.py <Level> <Welle> <Sekunden> <Bildname>` misst eine Kampfwelle, `t9.py <Level>` Endgegner und Levelwechsel, `t10.py` die Ladezeiten
 
 ## Nicht geprüft
 
 Echter Amiga 500, Original-Kickstart (getestet mit dem freien AROS-ROM), echter Joystick.
-Schwierigkeitsgrad: laut Spieltest eher leicht, Ankermann schwerer; für Level 1 so gewollt.
+Schwierigkeitsgrad: laut Spieltest eher leicht, Ankermann schwerer; für Level 1 so gewollt. Level 2 und 3 hat noch kein Mensch durchgespielt.
 
 ## Lizenz
 

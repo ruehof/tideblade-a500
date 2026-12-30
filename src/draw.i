@@ -50,8 +50,8 @@ BuildCop:	move.l	a0,a4
 		lea	HudPal,a1
 		bsr	.cols7
 		lea	RowOfs,a2
-		lea	RowBase,a3
-		lea	Pals,a5
+		move.l	LRowBase,a3
+		move.l	LPals,a5
 		moveq	#0,d7			; Zeile
 .row		move.w	d7,d0
 		add.w	#43,d0
@@ -74,9 +74,15 @@ BuildCop:	move.l	a0,a4
 .n19		cmp.w	#FIGTOP,d7
 		bne.s	.n20
 		MOV	$108,#ROW3-FETCH
-.n20		cmp.w	#FIGBOT-2,d7
+.n20		cmp.w	#FIGTOP+1,d7		; Schriftzeilen: Text vor den Sprites, damit ihn das Schwert nicht verdeckt
+		bne.s	.n21
+		MOV	$104,#$20
+.n21		cmp.w	#FIGTOP+36,d7
+		bne.s	.n22
+		MOV	$104,#$24
+.n22		cmp.w	#FIGBOT-2,d7
 		bne.s	.n184
-		lea	StripPal,a1
+		move.l	LStripPal,a1
 		bsr	.cols7
 .n184		cmp.w	#FIGBOT,d7
 		bne.s	.n186
@@ -97,16 +103,9 @@ BuildCop:	move.l	a0,a4
 		sub.l	a4,d0
 		move.w	d0,(a2)+
 		move.w	#$102,d1		; BPLCON1 (im Himmel nur am Bandanfang noetig)
-		cmp.w	#HOR,d7
-		bge.s	.con
-		move.w	d7,d2
-		beq.s	.con
-		cmp.w	#14,d2
-		beq.s	.con
-		cmp.w	#28,d2
-		beq.s	.con
-		cmp.w	#42,d2
-		beq.s	.con
+		move.l	LRowKind,a1
+		tst.b	0(a1,d7.w)
+		bne.s	.con
 		move.w	#$1fe,d1
 .con		move.w	d1,(a0)+
 		clr.w	(a0)+
@@ -175,70 +174,83 @@ UpdateScroll:	move.l	CurCop,a1
 		addq.l	#8,a0
 		add.l	#STRIPROW,d0
 		dbf	d2,.st
-		; Baender
-		lea	BandSpd,a2
-		lea	BandRow,a3
-		lea	RowOfs,a5
-		lea	RowBase,a0
+		move.w	d4,StripFine
+		move.l	LSegs,a2		; Abschnitte: Band (ein Tempo) oder Perspektive (Tempo waechst je Zeile)
+		move.l	LRowBase,a0
+		lea	RowOfs,a3
+		lea	ModScr,a4
 		moveq	#0,d5
-		moveq	#3,d6
-.band		moveq	#0,d2
-		move.w	(a2)+,d2
-		mulu	d7,d2
-		swap	d2
-		move.w	d2,d3
-		neg.w	d3
-		and.w	#15,d3
-		lsl.w	#4,d3
-		add.w	#15,d2
-		lsr.w	#4,d2
-		add.w	d2,d2
-		move.w	(a3)+,d1		; erste Zeile des Bandes *2
-		move.w	0(a5,d1.w),d0
-		move.w	d3,2(a1,d0.w)
-		tst.w	d1
-		beq.s	.first
-		move.w	d2,d3
-		sub.w	d5,d3			; Unterschied der Wortpositionen
-		add.w	0(a0,d1.w),d3
-		sub.w	-2(a0,d1.w),d3
-		sub.w	#FETCH,d3
-		move.w	-2(a5,d1.w),d0
-		move.w	d3,6(a1,d0.w)
-		bra.s	.bn
-.first		moveq	#0,d0
-		move.w	d2,d0
-		add.l	#BGDATA,d0
-		lea	CBG+2(a1),a4
-		moveq	#2,d3
-.bp		swap	d0
-		move.w	d0,(a4)
-		swap	d0
-		move.w	d0,4(a4)
-		addq.l	#8,a4
-		add.l	#BGPLANE,d0
-		dbf	d3,.bp
-.bn		move.w	d2,d5
-		dbf	d6,.band
-		; Boden: lineare Perspektive
-		add.w	(HOR-1)*2(a0),d5
-		add.w	#FETCH,d5		; Adresse der Vorzeile + DMA
-		lea	HOR*2(a0),a0
-		lea	(HOR-1)*2(a5),a3
-		move.w	(a3)+,d0
-		lea	6(a1,d0.w),a4		; Modulo der Vorzeile
-		move.w	d7,d0
-		mulu	#SPD0,d0
-		move.w	d7,d1
-		mulu	#SPDK,d1
 		moveq	#15,d6
-		move.w	d4,-(sp)
-		moveq	#0,d4
-		move.w	#FIGBOT-HOR-1,d7
+.seg		move.w	(a2)+,d7
+		bmi	.done
+		move.w	(a2)+,d2
+		move.w	CamX,d3
+		btst	#0,d2			; Abschnitt wiederholt sich alle 1024 Kamerapixel
+		beq.s	.nw
+		and.w	#1023,d3
+.nw		moveq	#0,d4
+		btst	#1,d2
+		beq.s	.ns
+		move.w	StripFine,d4
+.ns		move.w	(a2)+,d0
+		mulu	d3,d0
+		swap	d0
+		move.w	(a2)+,d1
+		mulu	d3,d1
+		add.l	d1,d0			; Lage der ersten Zeile, 16.16
+		move.w	(a2)+,d1
+		mulu	d3,d1			; Zuwachs je Zeile
+		tst.w	(a2)+
+		beq.s	.ps
+		neg.l	d1
+.ps		cmp.l	#ModScr,a4
+		bne.s	.nf
+		move.l	d0,d5			; oberste Bildzeile: Zeiger setzen
+		swap	d5
+		add.w	d6,d5
+		lsr.w	#4,d5
+		add.w	d5,d5
+		move.l	d2,-(sp)
+		moveq	#0,d3
+		move.w	d5,d3
+		add.l	#BGDATA,d3
+		lea	CBG+2(a1),a5
+		moveq	#2,d2
+.bp		swap	d3
+		move.w	d3,(a5)
+		swap	d3
+		move.w	d3,4(a5)
+		addq.l	#8,a5
+		add.l	LBgPlane,d3
+		dbf	d2,.bp
+		move.l	(sp)+,d2
+.nf		btst	#2,d2
+		bne.s	.band
 		bsr.s	.lines
-		move.w	(sp)+,d4
-		move.w	#LINES-FIGBOT-1,d7
-		bsr.s	.lines
+		bra	.seg
+.band		swap	d0
+		move.w	d0,d3
+		neg.w	d3
+		and.w	d6,d3
+		lsl.w	#4,d3
+		add.w	d6,d0
+		lsr.w	#4,d0
+		add.w	d0,d0
+		move.w	d0,d2
+		add.w	(a0),d2
+		sub.w	d5,d2
+		move.w	d2,(a4)
+		move.w	(a3),d2
+		move.w	d3,2(a1,d2.w)
+		add.w	d7,d7
+		add.w	d7,a0
+		add.w	d7,a3
+		move.w	(a0)+,d5
+		add.w	d0,d5
+		add.w	#FETCH,d5
+		move.w	(a3)+,d2
+		lea	6(a1,d2.w),a4
+		bra	.seg
 .done		rts
 .lines		move.l	d0,d2
 		add.l	d1,d0
@@ -262,10 +274,11 @@ UpdateScroll:	move.l	CurCop,a1
 		addq.l	#4,a4
 		dbf	d7,.lines
 		rts
-BandRow:	dc.w	0,28,56,84
 
 ; Lichtstimmung: Zeilenfarben wandern mit der Kamera von Abend nach Nacht (8 Zeilen je Bild)
-UpdatePal:	move.w	CamX,d0
+UpdatePal:	tst.w	LFlick
+		bne.s	Flicker
+		move.w	CamX,d0
 		mulu	#NPALS,d0
 		divu	#CAMMAX+1,d0
 		cmp.w	PalSet,d0
@@ -275,12 +288,52 @@ UpdatePal:	move.w	CamX,d0
 .go		move.w	PalPos,d1
 		cmp.w	#LINES,d1
 		bge.s	.x
+		addq.w	#8,PalPos
 		move.w	PalSet,d0
-		mulu	#LINES*14,d0
+		bra	PalRows
+.x		rts
+; Feuerschein: alle vier Bilder eine etwas andere Helligkeit, sie wandert in Streifen zu 8 Zeilen nach oben
+Flicker:	moveq	#3,d0
+		and.w	Frame,d0
+		bne.s	.k
+		bsr	Rnd
+		and.w	#3,d0
+		move.b	.d(pc,d0.w),d0
+		ext.w	d0
+		add.w	FlickSet,d0
+		bpl.s	.a
+		moveq	#1,d0
+.a		cmp.w	#NPALS-1,d0
+		ble.s	.b
+		moveq	#NPALS-2,d0
+.b		move.w	d0,FlickSet
+.k		subq.w	#8,FlickRow
+		bpl.s	.c
+		move.w	#LINES-8,FlickRow
+.c		move.w	FlickRow,d1
+		move.w	FlickSet,d0
+		bsr.s	PalRows
+		lea	FlameTab,a0		; Flammen: zwei eigene Farben je Zeile, die nach oben zuengeln
+		moveq	#31,d0
+		and.w	Frame,d0
+		add.w	d0,d0
+		add.w	d0,d0
+		add.w	d0,a0
+		lea	RowOfs+66*2,a1
+		move.l	CurCop,a2
+		moveq	#19,d1
+.f		move.w	(a1)+,d0
+		move.w	(a0)+,30(a2,d0.w)
+		move.w	(a0)+,34(a2,d0.w)
+		dbf	d1,.f
+		rts
+.d		dc.b	-2,-1,1,2
+; 8 Zeilen ab d1 auf Stimmung d0 setzen (beide Listen)
+PalRows:	mulu	#LINES*14,d0
 		move.w	d1,d2
 		mulu	#14,d2
 		add.l	d2,d0
-		lea	Pals,a0
+		move.l	LPals,a0
 		add.l	d0,a0
 		add.w	d1,d1
 		lea	RowOfs,a1
@@ -299,8 +352,7 @@ v		set	0
 v		set	v+4
 		endr
 		dbf	d2,.r
-		addq.w	#8,PalPos
-.x		rts
+		rts
 
 ; d0 = Palette fuer Figuren (Gegnerart) in beide Listen
 SetPfPal:	mulu	#14,d0
@@ -554,7 +606,7 @@ PutBob:		mulu	#16,d0
 
 ; ---------------------------------------------------------------------------
 DrawAll:	; Pfosten am hinteren Dammrand (Tempo 0,73)
-		lea	Posts,a3
+		move.l	LPosts,a3
 .post		move.w	(a3)+,d0
 		cmp.w	#$8000,d0
 		beq.s	.pd
@@ -571,7 +623,17 @@ DrawAll:	; Pfosten am hinteren Dammrand (Tempo 0,73)
 		bge.s	.pd
 		move.w	d0,d1
 		move.w	d3,d0
-		move.w	#151,d2
+		cmp.w	#B_BRAZ0,d0		; Feuerschale: Flamme flackert
+		bne.s	.nb
+		move.w	Frame,d2
+		lsr.w	#2,d2
+		add.w	hx,d2
+		and.w	#3,d2
+		cmp.w	#3,d2
+		bne.s	.f3
+		moveq	#1,d2
+.f3		add.w	d2,d0
+.nb		move.w	#151,d2
 		move.l	a3,-(sp)
 		bsr.s	PutBob
 		move.l	(sp)+,a3
@@ -581,8 +643,8 @@ DrawAll:	; Pfosten am hinteren Dammrand (Tempo 0,73)
 		moveq	#B_LOGO,d0		; Titelbild
 		moveq	#18,d1
 		moveq	#28,d2
-		bsr.s	PutBob
-.game		lea	Lamps,a3		; Laternen zum Auftanken
+		bsr	PutBob
+.game		move.l	LLamps,a3		; Laternen zum Auftanken
 		moveq	#0,d4
 .lamp		move.w	(a3)+,d1
 		bmi.s	.ld
@@ -637,7 +699,10 @@ DrawAll:	; Pfosten am hinteren Dammrand (Tempo 0,73)
 		move.w	Msg,d0
 		moveq	#48,d1
 		moveq	#26,d2
-		bsr	PutBob
+		cmp.w	#B_MWIN,d0		; Siegtext neben das erhobene Schwert
+		bne.s	.mp
+		move.w	#146,d1
+.mp		bsr	PutBob
 .nm		rts
 
 HeroPos:	move.w	hx,d1			; -> d1 = x im Puffer
@@ -645,14 +710,15 @@ HeroPos:	move.w	hx,d1			; -> d1 = x im Puffer
 		add.w	#168,d1
 		rts
 HeroFrame:	move.w	hfr,d0
-		mulu	#42,d0
-		lea	HFrames,a3
+		mulu	#58,d0
+		move.l	LHFrames,a3
 		add.w	d0,a3
 		rts
 DrawBlade:	tst.w	SprHide
 		bne.s	.x
 		bsr.s	HeroFrame
 		lea	10(a3),a3
+		bsr	.one
 		bsr	.one
 .one		movem.w	(a3)+,d2-d5
 		move.l	(a3)+,a0
@@ -733,7 +799,7 @@ SetSprites:	move.l	CurCop,a1
 ;  Gegnerbilder liegen im Zusatzspeicher; je Gegner zwei Plaetze im Chip-RAM.
 ;  Das naechste Bild wird haeppchenweise vorausgeladen, die Maske rechnet der Blitter.
 ; ---------------------------------------------------------------------------
-LOADCHUNK	equ	32			; mal 40 Bytes je Bild und Gegner
+LOADCHUNK	equ	28			; mal 40 Bytes je Bild und Gegner
 DrawEnemy:	tst.w	e_type(a4)
 		beq.s	.x
 		move.w	e_show(a4),d0
@@ -1066,7 +1132,7 @@ LoadEnemies:	lea	Enemy1,a4		; je Bild laedt hoechstens einer, abwechselnd zuerst
 ;  HUD: steht still, wird nur bei Aenderung von der CPU gezeichnet
 ; ---------------------------------------------------------------------------
 ; a0 = Text (0-Ende), d0 = Bytespalte, d1 = Farbe
-HudText:	lea	HUD,a1
+HudText:	move.l	TxtBase,a1
 		add.w	d0,a1
 		lea	FontMap,a2
 .c		moveq	#0,d0
@@ -1206,4 +1272,5 @@ DrawHud:	tst.w	Mode
 ScoreTxt:	dc.b	'00000',0
 LiveTxt:	dc.b	'JORUN *3',0
 EnNames:	dc.b	'           ',0,'STRANDDIEB ',0,'SCHERENMANN',0,'ANKERMANN  ',0
+		dc.b	'NACHTWACHE ',0,'HARPUNIER  ',0,'BURGWACHE  ',0,'GLUTF',$dc,'RST  ',0
 		even

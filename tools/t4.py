@@ -3,7 +3,7 @@ import sys,time,re,functools; print=functools.partial(print,flush=True); sys.pat
 S=uae.boot(45); rd=lambda n,k=2,o=0:int.from_bytes(uae.mem(S[n]+o,k),'big',signed=True)
 poke=lambda n,v,z='W':uae.ipc(f'DBG W {S[n]:x} {v:x}.{z}')
 uae.tap('KEY_F'); time.sleep(.3); poke('AutoPlay',1)
-if len(sys.argv)>1: poke('WaveP',S['Waves']+42,'L'); poke('CamX',2720); poke('hx',2660)
+if len(sys.argv)>1: poke('WaveP',S['Waves1']+42,'L'); poke('CamX',2720); poke('hx',2660)
 time.sleep(.2); poke('PerfDrops',0); poke('PerfMax',0); t=time.time(); snd=set(); last=-1; shot=0
 while time.time()-t<115:
     r=uae.ipc('DBG e'); d=dict(re.findall(r'(AUD\dPER|AUD\dVOL|DMACONR)\s+([0-9A-F]{4})',r)); snd|={(k,v) for k,v in d.items() if 'PER' in k}

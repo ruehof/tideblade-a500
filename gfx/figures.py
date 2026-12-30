@@ -203,6 +203,7 @@ PR={'raider':{CLOTH:[1,5,6,7],DARK:[1,5],BOOT:[1,2,4],WOOD:[1,2,4],SKIN:[2,4,4,3
  'jorun':{STEEL:[1,2,3],GOLD:[2,4,4]}}
 BOX={'jorun':(-88,104,-1,160),'raider':(-72,104,-1,140),'crab':(-60,104,-1,120),'anchor':(-72,112,-1,150)}
 MODEL={'jorun':(jorun,hero),'raider':(raider,raider_anims),'crab':(crab,crab_anims),'anchor':(anchor,anchor_anims)}
+def ramps_of(w): return HR if w=='jorun' else HR2 if w=='jorun2' else PR[w]
 def shade_idx(m,sh,sp,ramps,bay):
     r=ramps[m]; v=np.clip(sh*1.12+sp*(.55 if m in (STEEL,GOLD,SHELL) else .06),0,.999)*len(r); i=int(v); fr=v-i
     if fr+(bay-.5)*.62>1 and i<len(r)-1: i+=1
@@ -210,28 +211,28 @@ def shade_idx(m,sh,sp,ramps,bay):
     return r[i]
 def job(a):
     # Cache: nur Bilder neu rechnen, deren Pose, Modell oder Farben sich geaendert haben
-    who=a[0]; src=[inspect.getsource(f) for f in (MODEL[who][0],near2d,legs,arms,skel,ik,sword,headax,job_,shade_idx,Scene,dist,render)]
-    h=hashlib.md5(repr((a,src,HR if who=='jorun' else PR[who],BOX[who],GH,GR,GC,GA)).encode()).hexdigest(); fn=f'build/cache/{h}.pkl'
+    who=a[0]; src=[inspect.getsource(f) for f in (*((sys.modules[MODEL[who][0].__module__].blade,) if who=='jorun2' else ()),MODEL[who][0],near2d,legs,arms,skel,ik,sword,headax,job_,shade_idx,Scene,dist,render)]
+    h=hashlib.md5(repr((a,src,ramps_of(who),BOX[who],GH,GR,GC,GA,getattr(sys.modules[MODEL[who][0].__module__],{'harp':'GP','guard':'GB','lord':'GL'}.get(who,'GH')))).encode()).hexdigest(); fn=f'build/cache/{h}.pkl'
     if os.path.exists(fn): return pickle.load(open(fn,'rb'))
     r=job_(a); pickle.dump(r,open(fn,'wb')); return r
 def job_(a):
-    who,an,i,p,arc=a; x0,x1,y0,y1=BOX[who]; m,sh,sp,z=render(MODEL[who][0](p),x0,x1,y0,y1); H,W=m.shape; o=np.zeros((H,W),np.uint8); ramps=HR if who=='jorun' else PR[who]
+    who,an,i,p,arc=a; x0,x1,y0,y1=BOX[who]; m,sh,sp,z=render(MODEL[who][0](p),x0,x1,y0,y1); H,W=m.shape; o=np.zeros((H,W),np.uint8); ramps=ramps_of(who)
     solid=m>=0; pm=np.pad(solid,1); zz=np.pad(z,1,constant_values=-999)
     for y,x in zip(*np.where(solid)):
         nb=[zz[y,x+1],zz[y+2,x+1],zz[y+1,x],zz[y+1,x+2]]; edge=max(nb)-z[y,x]>7.5 and m[y,x] not in (STEEL,EYE)
         o[y,x]=1 if edge else shade_idx(m[y,x],sh[y,x],sp[y,x],ramps,BAYER[y%4,x%4])
     nbr=pm[:-2,1:-1]|pm[2:,1:-1]|pm[1:-1,:-2]|pm[1:-1,2:]; ol=nbr&~solid; o[ol]=1
     body=(solid&(m!=STEEL)&(m!=GOLD))|(ol)
-    steel=np.zeros_like(solid); st=(m==STEEL)|((m==GOLD)&(who=='jorun')); steel|=st
+    steel=np.zeros_like(solid); st=(m==STEEL)|((m==GOLD)&(who.startswith('jorun'))); steel|=st
     if arc is not None:                                                       # Schweif der Klinge: gerasterter Bogen
         (g0,s0),(g1,s1)=arc; Y,X=np.mgrid[0:H,0:W]; px=X+x0+.5; py=y1-Y-.5; n=40; best=np.zeros((H,W))
         for k in range(n):
             t=k/(n-1); gx=g0[0]+(g1[0]-g0[0])*t; gy=g0[1]+(g1[1]-g0[1])*t; a_=rad(s0+(s1-s0)*t); dx,dy=px-gx,py-gy; u=dx*math.cos(a_)+dy*math.sin(a_); v=np.abs(-dx*math.sin(a_)+dy*math.cos(a_))
             best=np.maximum(best,np.where((u>62-26*t)&(u<67)&(v<2.0+u*.012),t,0))
-        ar=(o==0)&(best>0)&(px>g1[0]-24)&(best*1.05>BAYER[Y%4,X%4]); o[ar]=np.where(best[ar]>.72,15,14) if who=='jorun' else 3; steel|=ar
+        ar=(o==0)&(best>0)&(px>g1[0]-24)&(best*1.05>BAYER[Y%4,X%4]); o[ar]=np.where(best[ar]>.72,15,14) if who.startswith('jorun') else 3; steel|=ar
     return who,an,i,o,steel,p
 def arcs(who,an,ps,i):
-    if who!='jorun' or an not in SW: return None
+    if not who.startswith('jorun') or an not in SW: return None
     a,b=SW[an]
     return ((ps[i-1]['grip'],ps[i-1]['sa']),(ps[i]['grip'],ps[i]['sa'])) if a<i<=b and abs(ps[i]['sa']-ps[i-1]['sa'])>9 else None
 def allframes(whos):
@@ -243,7 +244,7 @@ def allframes(whos):
 def rgb(h): return [int(c,16)*17 for c in h] if h else [70,96,140]
 def sheet(rs,who,fn,z=2):
     from PIL import Image
-    pal=np.array([rgb(c) for c in (HPAL if who=='jorun' else PF[who])],np.uint8); fr=[r for r in rs if r[0]==who]; n=8; H,W=fr[0][3].shape; R=-(-len(fr)//n); im=np.full((R*H,n*W,3),pal[0],np.uint8)
+    pal=np.array([rgb(c) for c in (HPAL if who.startswith('jorun') else PF[who])],np.uint8); fr=[r for r in rs if r[0]==who]; n=8; H,W=fr[0][3].shape; R=-(-len(fr)//n); im=np.full((R*H,n*W,3),pal[0],np.uint8)
     for k,r in enumerate(fr): y,x=k//n*H,k%n*W; im[y:y+H,x:x+W]=pal[r[3]]
     Image.fromarray(im).resize((n*W*z//1,R*H*z),0).save(fn)
 if __name__=='__main__':
