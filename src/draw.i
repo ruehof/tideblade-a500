@@ -1271,6 +1271,6 @@ DrawHud:	tst.w	Mode
 .x		rts
 ScoreTxt:	dc.b	'00000',0
 LiveTxt:	dc.b	'JORUN *3',0
-EnNames:	dc.b	'           ',0,'STRANDDIEB ',0,'SCHERENMANN',0,'ANKERMANN  ',0
-		dc.b	'NACHTWACHE ',0,'HARPUNIER  ',0,'BURGWACHE  ',0,'GLUTF',$dc,'RST  ',0
+EnNames:	dc.b	'           ',0,'BEACH THIEF',0,'CLAW MAN   ',0,'ANCHOR MAN ',0
+		dc.b	'NIGHT WATCH',0,'HARPOONER  ',0,'EMBER GUARD',0,'EMBER LORD ',0
 		even

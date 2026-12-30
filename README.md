@@ -1,4 +1,4 @@
-# GEZEITENKLINGE ("Tideblade")
+# TIDEBLADE
 
 [Deutsche Fassung](README.de.md)
 
@@ -6,20 +6,20 @@ A side-scrolling sword-fighting game with huge characters for the **Amiga 500** 
 written entirely in 68000 assembly and running at 50 frames per second. Three levels, each with its own end boss, enemies and music.
 
 ![Title screen](bilder/titel.png)
-![Ankermann, boss of level 1](bilder/ankermann.png)
-![Harpunier, boss of level 2](bilder/harpunier.png)
-![Glutfürst, boss of level 3](bilder/glutfuerst.png)
+![Anchor Man, boss of level 1](bilder/ankermann.png)
+![Harpooner, boss of level 2](bilder/harpunier.png)
+![Ember Lord, boss of level 3](bilder/glutfuerst.png)
 
 JORUN, keeper of the beacon, holds a causeway across the tidal flats from sunset into the moonlit night, then fights
-through the harbour town of Salzhafen and into the Glutburg, a castle lit by torches and flickering fire. It is so hot in there that
+through the town of Salt Harbour and into Ember Keep, a castle lit by torches and flickering fire. It is so hot in there that
 she takes off her coat and fights in a steel harness.
-Name, characters, graphics, level and music are original creations. In-game text is German.
+Name, characters, graphics, level and music are original creations. Up to version 2.0 the game was called GEZEITENKLINGE and had German text.
 Made with Claude (Anthropic) as programmer and artist, from ideas and play-testing by ruehof.
 
 ## Testers with a real A500 wanted!
 
 So far the game has only been tested in the cycle-exact WinUAE emulator with the free AROS ROM, never on real hardware or with an
-original Kickstart. If you own an A500 with 1 MB, please try `GEZEITENKLINGE.adf` and open an issue. Useful details:
+original Kickstart. If you own an A500 with 1 MB, please try `TIDEBLADE.adf` and open an issue. Useful details:
 
 - Kickstart version, type of memory expansion, floppy drive or Gotek
 - Does it boot and load all the way to the title screen?
@@ -53,18 +53,18 @@ A demo starts after 30 seconds on the title screen. Lanterns on the ground heal.
 
 | Enemy | Attack | Answer |
 |---|---|---|
-| Stranddieb (beach thief) | high thrust / low hook | crouch / jump, or parry |
-| Scherenmann (claw man) | snap; guards against the slash | parry, overhead chop, low sweep |
-| Ankermann (anchor man, boss 1) | anchor slam, **cannot be parried** / swing | step back / crouch or parry |
-| Nachtwache (night watch) | club / high lantern swing | parry / crouch |
-| Harpunier (harpooner, boss 2) | high stab / low stab | crouch / jump, or parry |
-| Burgwache (castle guard) | mace; guards against the slash | parry, overhead chop, low sweep |
-| Glutfürst (ember lord, boss 3) | fire slam, **cannot be parried** / high flame swing | step back / crouch or parry |
+| Beach Thief | high thrust / low hook | crouch / jump, or parry |
+| Claw Man | snap; guards against the slash | parry, overhead chop, low sweep |
+| Anchor Man (boss 1) | anchor slam, **cannot be parried** / swing | step back / crouch or parry |
+| Night Watch | club / high lantern swing | parry / crouch |
+| Harpooner (boss 2) | high stab / low stab | crouch / jump, or parry |
+| Ember Guard | mace; guards against the slash | parry, overhead chop, low sweep |
+| Ember Lord (boss 3) | fire slam, **cannot be parried** / high flame swing | step back / crouch or parry |
 
-![Two beach thieves](bilder/stranddiebe.png)
+![Beach Thief](bilder/stranddiebe.png)
 ![Claw men](bilder/scherenmann.png)
 ![Night watch](bilder/nachtwache.png)
-![Castle guards](bilder/burgwache.png)
+![Ember Guard](bilder/burgwache.png)
 
 ## What the hardware does
 

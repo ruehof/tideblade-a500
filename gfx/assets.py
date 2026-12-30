@@ -121,15 +121,15 @@ def lettering(txt,sz,w,h,cols,sp=0):
     for y in ys: t=(y-ys[0])/(ys[-1]-ys[0]+1)*(len(cols)-1); i=int(t); B=F.BAYER[y%4][np.arange(w)%4]; o[y][a[y]]=np.where(t-i>B,cols[min(i+1,len(cols)-1)],cols[i])[a[y]]
     return o
 sh=np.zeros((6,64),np.uint8); yy,xx=np.mgrid[0:6,0:64]; sh[(((xx-31.5)/30)**2+((yy-2.5)/3)**2<1)&((xx+yy)%2==0)]=1; bob('SHADOW',sh,-32,4)
-bob('LOGO',lettering('GEZEITENKLINGE',32,304,42,[3,7,6,5],0))
-bob('MOVER',lettering('Die Flut hat gesiegt',19,240,26,[3,4]))
+bob('LOGO',lettering('TIDEBLADE',45,304,42,[3,7,6,5],0))
+bob('MOVER',lettering('The tide has won',19,240,26,[3,4]))
 def braz(i):                                    # Feuerschale mit drei Flammenbildern
     s=Scene(); [s.cap((x,0,z),(-x*.35,24,0),1.5,1.3,F.STEEL,0) for x,z in ((-9,0),(9,0),(0,6))]; s.ell((0,27,0),(11,5,9),F.STEEL,0); s.cap((-10,29,0),(10,29,0),1.6,1.6,F.GOLD,0)
     o=rend(s,-16,16,0,64,[1,1,2,2]); yy,xx=np.mgrid[0:64,0:32]; h=64-yy-30; t=h/(28.+[0,3,-2][i]); w=9.5*np.clip(1-t,0,1)**.8*np.clip((h+3)/5.,.6,1); c=15.5+np.sin(h*.32+i*2.1)*3.2*np.clip(t,0,1); d=np.abs(xx-c)
     fl=(h>=0)&(d<w); o[fl&(o==0)]=4; q=(h>=0)&(d<w*.42)&(t<.5); o[q]=3; lk=(h>12)&(np.abs(xx-c-6*np.cos(i*2+1))<1.6)&(t<.95)&(h%7<4); o[lk&(o==0)]=4; return o
 for i in range(3): bob(f'BRAZ{i}',braz(i),-16,64)
 # Je Level am Anfang seines Chip-Blocks: Schriftzuege und Streifen, immer gleich gross, daher feste Adressen
-NAMES=(('Level 1  ·  Der Damm','Der Damm ist gehalten!'),('Level 2  ·  Salzhafen','Salzhafen ist frei!'),('Level 3  ·  Glutburg','Die Glut ist erloschen!')); TG=b''
+NAMES=(('Level 1  ·  The Causeway','The causeway is held!'),('Level 2  ·  Salt Harbour','Salt Harbour is free!'),('Level 3  ·  Ember Keep','The embers are cold!')); TG=b''
 for v in range(3):
     o=0
     for nm,a in (('MLEVEL',lettering(NAMES[v][0],19,240,26,[3,4])),('MWIN',lettering(NAMES[v][1],15,176,26,[3,4]))):

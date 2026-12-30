@@ -127,7 +127,7 @@ TitleText:	move.w	SelLevel,d0
 		moveq	#2,d0
 		moveq	#4,d1
 		bra	HudText
-TxtTitle:	dc.b	' FEUER STARTET  < LEVEL 1 DER DAMM >',0,' FEUER STARTET < LEVEL 2 SALZHAFEN >',0,' FEUER STARTET  < LEVEL 3 GLUTBURG >',0
+TxtTitle:	dc.b	' PRESS FIRE < LEVEL 1 THE CAUSEWAY >',0,' PRESS FIRE < LEVEL 2 SALT HARBOUR >',0,' PRESS FIRE   < LEVEL 3 EMBER KEEP >',0
 		even
 StartLevel:	bsr.s	StartGame		; nach dem Laden: Punkte und Leben mitnehmen
 		tst.w	Carry

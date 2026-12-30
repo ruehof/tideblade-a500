@@ -1,4 +1,4 @@
-"""6x7-Schrift (aus FROSTFAUST uebernommen)"""
+"""6x7-Schrift (aus FROSTFIST uebernommen)"""
 import numpy as np
 CH = " !\"%&'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜß"
 F57="""

@@ -48,7 +48,7 @@ def syms():
     return s
 def boot(maxt=40):
     """startet, wartet bis das Hauptprogramm laeuft (CurCop gesetzt + VBI zaehlt)"""
-    start('a500.uae','-s','floppy_speed=800','-s','floppy0='+os.path.join(R,'..','GEZEITENKLINGE.adf')); warp(True); S=syms(); t=time.time()
+    start('a500.uae','-s','floppy_speed=800','-s','floppy0='+os.path.join(R,'..','TIDEBLADE.adf')); warp(True); S=syms(); t=time.time()
     while time.time()-t<maxt:
         time.sleep(.5); m=mem(S['CommonIn'],2)+mem(S['JorIn'],4)+mem(S['MusicOn'],2)+mem(S['LoadReq'],2)
         if m==b'\0\1'*4+b'\0\0' and mem(S['LoopVbi'],2)!=b'\0\0' and mem(S['Frame'],2)!=b'\0\0': warp(False); print('gebootet nach %.1fs'%(time.time()-t)); return S

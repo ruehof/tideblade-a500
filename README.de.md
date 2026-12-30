@@ -1,10 +1,11 @@
-# GEZEITENKLINGE
+# TIDEBLADE
 
 [English version](README.md)
 
 Ein eigenständiges Schwertkampfspiel mit riesigen Figuren für den **Amiga 500** (OCS, 512 KB Chip + 512 KB Erweiterung, PAL),
 komplett in 68000-Assembler. Name, Figuren, Grafik, Level und Musik sind eigene Schöpfungen.
 Entstanden mit Claude (Anthropic) als Programmierer und Grafiker, nach Ideen und Spieltests von ruehof.
+Die Texte im Spiel sind englisch. Bis Version 2.0 hieß es GEZEITENKLINGE und war deutsch.
 
 ![Titelbild](bilder/titel.png)
 ![Ankermann](bilder/ankermann.png)
@@ -13,11 +14,11 @@ Entstanden mit Claude (Anthropic) als Programmierer und Grafiker, nach Ideen und
 
 | Level | Ort | Endgegner |
 |---|---|---|
-| 1 Der Damm | Küste, vom Abend zur Nacht | Ankermann |
-| 2 Salzhafen | Hafenstadt mit Fachwerk, von der Nacht zum Morgengrauen | Harpunier |
-| 3 Glutburg | Burghalle mit Fackeln und flackerndem Feuerschein; Jorun legt den Mantel ab und kämpft im Harnisch | Glutfürst |
+| 1 The Causeway (Der Damm) | Küste, vom Abend zur Nacht | Anchor Man (Ankermann) |
+| 2 Salt Harbour (Salzhafen) | Hafenstadt mit Fachwerk, von der Nacht zum Morgengrauen | Harpooner (Harpunier) |
+| 3 Ember Keep (Glutburg) | Burghalle mit Fackeln und flackerndem Feuerschein; Jorun legt den Mantel ab und kämpft im Harnisch | Ember Lord (Glutfürst) |
 
-**Starten:** [WinUAE](https://www.winuae.net) installieren und `start.bat` doppelklicken, oder `GEZEITENKLINGE.adf` in einen anderen Emulator legen.
+**Starten:** [WinUAE](https://www.winuae.net) installieren und `start.bat` doppelklicken, oder `TIDEBLADE.adf` in einen anderen Emulator legen.
 
 ## Steuerung
 
@@ -41,13 +42,13 @@ Im Titel wählt **links / rechts** das Level. Nach einem Sieg geht es mit Punkte
 
 | Gegner | Angriff | Gegenmittel |
 |---|---|---|
-| Stranddieb | hoher Stoß / tiefer Haken | ducken / springen, oder parieren |
-| Scherenmann | Schnapper; deckt den mittleren Hieb | parieren, Überkopfhieb, tiefer Streich |
-| Ankermann (Endgegner 1) | Ankerschlag, **nicht parierbar** / Schwinger | ausweichen / ducken, parieren |
-| Nachtwache | Keule / hoher Laternenschwung | parieren / ducken |
-| Harpunier (Endgegner 2) | hoher Stich / tiefer Stich | ducken / springen, oder parieren |
-| Burgwache | Streitkolben; deckt den mittleren Hieb | parieren, Überkopfhieb, tiefer Streich |
-| Glutfürst (Endgegner 3) | Feuerschlag, **nicht parierbar** / hoher Flammenschwung | ausweichen / ducken, parieren |
+| Beach Thief (Stranddieb) | hoher Stoß / tiefer Haken | ducken / springen, oder parieren |
+| Claw Man (Scherenmann) | Schnapper; deckt den mittleren Hieb | parieren, Überkopfhieb, tiefer Streich |
+| Anchor Man (Ankermann, Endgegner 1) | Ankerschlag, **nicht parierbar** / Schwinger | ausweichen / ducken, parieren |
+| Night Watch (Nachtwache) | Keule / hoher Laternenschwung | parieren / ducken |
+| Harpooner (Harpunier, Endgegner 2) | hoher Stich / tiefer Stich | ducken / springen, oder parieren |
+| Ember Guard (Burgwache) | Streitkolben; deckt den mittleren Hieb | parieren, Überkopfhieb, tiefer Streich |
+| Ember Lord (Glutfürst, Endgegner 3) | Feuerschlag, **nicht parierbar** / hoher Flammenschwung | ausweichen / ducken, parieren |
 
 Laternen am Boden heilen.
 

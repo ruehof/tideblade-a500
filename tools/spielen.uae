@@ -1,4 +1,4 @@
-config_description=GEZEITENKLINGE auf Amiga 500
+config_description=TIDEBLADE auf Amiga 500
 use_gui=no
 kickstart_rom_file=:AROS
 chipset=ocs

@@ -1,4 +1,4 @@
-"""Baut GEZEITENKLINGE: Grafik (nur bei Bedarf) -> Assembler -> bootfaehige ADF."""
+"""Baut TIDEBLADE: Grafik (nur bei Bedarf) -> Assembler -> bootfaehige ADF."""
 import subprocess, sys, os, struct
 R=os.path.dirname(os.path.abspath(__file__)); os.chdir(R); os.makedirs('build',exist_ok=True)
 PY=sys.executable; V=os.path.join(R,*'tools/vasm/vasmm68k_mot.exe'.split('/'))
@@ -44,7 +44,7 @@ for i in range(0,1024,4):
 struct.pack_into('>I',boot,4,~s&0xffffffff)
 pad=lambda d:d+bytes(-len(d)%TR)
 img=pad(bytes(boot))+pad(code)+pad(segs); assert len(img)<=901120,len(img)
-open('GEZEITENKLINGE.adf','wb').write(img+bytes(901120-len(img))); print('GEZEITENKLINGE.adf fertig,',len(img)//1024,'KB belegt')
+open('TIDEBLADE.adf','wb').write(img+bytes(901120-len(img))); print('TIDEBLADE.adf fertig,',len(img)//1024,'KB belegt')
 # Symboltabelle (Adressen fuer Slow-RAM bei $c00000) fuer die Tests
 run(V,'-Ftest','-m68000','-quiet','-nowarn=62','-DORGADR=12648448',f'-DCODETRACKS={ct}',*(['-DPROF=1'] if 'prof' in sys.argv else []),'-o','build/test.txt','src/main.s')
 import re
